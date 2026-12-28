@@ -45,15 +45,17 @@ Claude Code와 Codex에게 일을 나눠 맡길 때 쓰는 폴더 구조와 명�
 
 ## 써 보기
 
-Python 3.9 이상이 필요하다. macOS에서 확인했다. `hq`는 표준 라이브러리만 쓴다.
+`hq`는 Python 3.9부터, Codex 앱 도구(`tools/codex_*.py`)는 3.11부터 된다. 따로 설치할 라이브러리는 없다. macOS에서 확인했다.
 
 ```bash
-git clone <이 저장소 주소> agent-hq
+git clone https://github.com/ganggyunggyu1/agent-hq
 export HQ_BASE=~/projects
 mkdir -p "$HQ_BASE/00-hq"
 cp agent-hq/templates/rooms.tsv agent-hq/templates/overseer/AGENTS.md "$HQ_BASE/00-hq/"
 ln -s "$PWD/agent-hq/tools/hq" ~/.local/bin/hq
 ```
+
+`HQ_BASE`를 정하지 않으면 `~/Programing`을 본다. 새 터미널에서도 쓰려면 `export` 줄을 셸 설정 파일에 넣는다.
 
 `rooms.tsv`의 보기 줄을 자기 프로젝트로 바꾸고 방을 만든다.
 

@@ -19,7 +19,7 @@
 
 ## 지시서
 
-본보기는 [templates/brief.md](../templates/brief.md)다. 첫 여섯 줄은 작업자를 띄우는 스크립트가 읽는다.
+본보기는 [templates/brief.md](../templates/brief.md)다. 첫 여섯 줄은 작업자를 띄우는 스크립트가 읽는다. 그 스크립트는 쓰는 도구마다 달라서 여기에 넣지 않았다.
 
 | 줄 | 뜻 |
 |---|---|

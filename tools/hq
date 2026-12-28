@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""hq — 방(프로젝트 폴더) 목록과 현황 쪽지를 보는 명령.
+
+  hq                 방 목록 한 장(MAP.md)을 새로 만들어 보여 준다
+  hq 51 | hq 쇼핑앱  그 방의 현황 쪽지. 번호, 이름, 폴더 이름, 별명으로 찾는다
+  hq 여기            지금 폴더가 어느 방인지와 그 방의 쪽지
+  hq 51 폴더         일을 시작할 폴더
+  hq 51 한줄 "말"    쪽지의 '한 줄'과 갱신 시각을 고친다
+  hq 51 부탁 "말"    그 방 쪽지에 부탁 한 줄을 남긴다
+  hq 확인            끊긴 바로가기, 긴 쪽지, 오래된 쪽지, 규칙과 다른 이름을 찾는다
+  hq 만들기          rooms.tsv대로 없는 방과 바로가기, 쪽지 틀을 만든다. 있는 것은 그대로 둔다
+"""
+import datetime
+import fcntl
+import os
+import re
+import sys
+import unicodedata
+
+ROOT = os.path.expanduser(os.environ.get('HQ_BASE', '~/Programing'))
+HQ = os.path.join(ROOT, '00-hq')
+LIST = os.path.join(HQ, 'rooms.tsv')
+MAP = os.path.join(HQ, 'MAP.md')
+NOTE = 'STATUS.md'
+MISC, REST = '80-misc', '90-archive'
+MAX_LINES, MAX_BYTES, OLD_DAYS = 45, 3000, 7
+NAME = re.compile(r'(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|[A-Z][A-Z_]*\.md)$')
+PARTS = ('지금', '다음 할 일', '기다리는 것', '어디에 있나')
+
+
+def nfc(text):
+    return unicodedata.normalize('NFC', text)
+
+
+def rooms():
+    found = []
+    with open(LIST, encoding='utf-8') as file:
+        for line in file:
+            line = nfc(line.rstrip('\n'))
+            if not line.strip() or line.startswith('#'):
+                continue
+            number, area, slug, name, start, alias, owner, links = (line.split('\t') + [''] * 8)[:8]
+            folder = HQ if slug == '.' else os.path.join(HQ, area.split(' ')[0], f'{number}-{slug}')
+            found.append({
+                'number': number, 'area': area, 'slug': slug, 'name': name, 'owner': owner, 'folder': folder,
+                'note': os.path.join(folder, NOTE),
+                'start': folder if start in ('', '-') else os.path.join(ROOT, start),
+                'alias': [a for a in alias.split(',') if a],
+                'links': [pair.split('=', 1) for pair in links.split(';') if '=' in pair],
+            })
+    return found
+
+
+def label(room):
+    return f"{room['number']} {room['name']}"
+
+
+def find(word):
+    key = re.sub(r'\s|번$|방$', '', nfc(word)).lower()
+    everything = rooms()
+    for room in everything:
+        if key in (room['number'], room['name'].lower(), room['slug'], f"{room['number']}-{room['slug']}"):
+            return room
+    hits = [r for r in everything if key in [re.sub(r'\s', '', a).lower() for a in r['alias']]]
+    hits = hits or [r for r in everything if key and any(key in w.lower() for w in [r['name'], r['slug'], *r['alias']])]
+    if len(hits) == 1:
+        return hits[0]
+    if hits:
+        sys.exit('여러 방이 맞는다: ' + ', '.join(label(r) for r in hits))
+    sys.exit(f"'{word}' 방을 찾지 못했다. `hq`로 목록을 본다")
+
+
+def here():
+    now = os.path.realpath(os.getcwd())
+    best, size = None, -1
+    for room in rooms():
+        for path in [room['folder'], room['start'], *[os.path.join(ROOT, p) for _, p in room['links']]]:
+            real = os.path.realpath(path)
+            if (now == real or now.startswith(real + os.sep)) and len(real) > size:
+                best, size = room, len(real)
+    return best
+
+
+def read(path):
+    try:
+        with open(path, encoding='utf-8') as file:
+            return nfc(file.read())
+    except FileNotFoundError:
+        return ''
+
+
+def write(path, text):
+    temp = f'{path}.{os.getpid()}.tmp'
+    with open(temp, 'w', encoding='utf-8') as file:
+        file.write(text)
+    os.replace(temp, path)
+
+
+def field(text, name):
+    found = re.search(rf'^{name}:\s*(.+)$', text, re.M)
+    return found[1].strip() if found else ''
+
+
+def part(text, title):
+    found = re.search(rf'^## {title}\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    lines = [l for l in (found[1] if found else '').split('\n') if re.match(r'\s*(?:-|\d+\.)\s', l)]
+    return [l for l in lines if not re.match(r'\s*(?:-|\d+\.)\s*없음', l)]
+
+
+def stamp():
+    return datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
+
+
+def folders(path):
+    return sorted(nfc(x) for x in (os.listdir(path) if os.path.isdir(path) else []) if not x.startswith('.') and os.path.isdir(os.path.join(path, x)))
+
+
+def loose():
+    """방에도 보관함에도 없는 폴더."""
+    used = {'00-hq', 'archive', 'outputs'}
+    for room in rooms():
+        used |= {os.path.relpath(p, ROOT).split(os.sep)[0] for p in [room['start'], *[os.path.join(ROOT, q) for _, q in room['links']]]}
+    return [x for x in folders(ROOT) if x not in used and not os.path.islink(os.path.join(ROOT, x))]
+
+
+def make_map():
+    everything = rooms()
+    lines = ['# 지도', '', f'{stamp()} · 방 {len(everything)}개 · 쪽지는 `hq <번호>`, 일할 폴더는 `hq <번호> 폴더`', '']
+    area = None
+    for room in everything:
+        if room['area'] != area:
+            area = room['area']
+            lines += ([''] if lines[-1] else []) + ([f'## {area}', ''] if area else [])
+        text = read(room['note'])
+        when = re.search(r'\d{4}-(\d\d-\d\d \d\d:\d\d)', field(text, '갱신'))
+        extra = [when[1] if when else '쪽지 없음', room['owner']]
+        wait = [l for l in part(text, '기다리는 것') if '사용자' in l]
+        ask = part(text, '다른 방에서 온 부탁')
+        extra += [f'사용자 답 {len(wait)}'] if wait else []
+        extra += [f'부탁 {len(ask)}'] if ask else []
+        lines.append(f"- **{label(room)}** {field(text, '한 줄') or '-'} ({', '.join(extra)})")
+    lines += ['', f'## {MISC} 방 없이 쓰는 폴더', '', ', '.join(loose()) or '없음']
+    lines += ['', f'## {REST} 쉬는 것', '', f"프로젝트 {len(folders(os.path.join(ROOT, 'archive', 'projects')))}개와 옛 문서. 옛 이름은 `archive/README.md`에 있다"]
+    return '\n'.join(lines) + '\n'
+
+
+def change(room, work):
+    with open(os.path.join(HQ, '.lock'), 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        text = read(room['note'])
+        if not text:
+            sys.exit(f'{label(room)} 방에 쪽지가 없다')
+        write(room['note'], work(text))
+
+
+def who():
+    room = here()
+    return os.environ.get('HQ_NAME') or (label(room) if room else '총괄')
+
+
+def one_line(room, words):
+    name = who()
+
+    def work(text):
+        text = re.sub(r'^한 줄:.*$', lambda _: f'한 줄: {words}', text, count=1, flags=re.M)
+        return re.sub(r'^갱신:.*$', lambda _: f'갱신: {stamp()} · {name}', text, count=1, flags=re.M)
+    change(room, work)
+    print(f'{label(room)} 한 줄을 고쳤다')
+
+
+def request(room, words):
+    name = who()
+    title = '## 다른 방에서 온 부탁'
+
+    def work(text):
+        if title not in text:
+            text = text.rstrip('\n') + f'\n\n{title}\n\n- 없음\n'
+        head, tail = text.split(title, 1)
+        tail = re.sub(r'^\s*-\s*없음[^\n]*\n?', '', tail, count=1, flags=re.M)
+        return head + title + '\n\n' + (tail.strip('\n') + '\n' if tail.strip() else '') + f'- {stamp()[5:]} · {name}: {words}\n'
+    change(room, work)
+    print(f'{label(room)} 방에 부탁을 남겼다')
+
+
+def link(target, path, made):
+    if not os.path.lexists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        os.symlink(target, path)
+        made.append(path)
+
+
+def put(path, text, made):
+    if not os.path.lexists(path):
+        write(path, text)
+        made.append(path)
+
+
+def guide(room):
+    """방 안내문. 진짜 프로젝트가 따로 있으면 그쪽 작업 지침까지 한 번에 읽게 한다."""
+    head = f'# {label(room)}\n\n이 방의 일은 여기서 시작한다. '
+    tail = '- 쪽지에 지금 상태, 자주 쓰는 명령, 다음 할 일이 있다. 일을 마치면 달라진 것을 고친다.\n'
+    names = [n for n, p in room['links'] if os.path.isdir(os.path.join(ROOT, p))]
+    main = next((n for n, p in room['links'] if os.path.realpath(os.path.join(ROOT, p)) == os.path.realpath(room['start'])), None)
+    if room['start'] == room['folder'] or not main:
+        return head + f'먼저 `{NOTE}`를 읽는다.\n\n' + tail
+    rules = next((f for f in ('AGENTS.md', 'CLAUDE.md') if os.path.exists(os.path.join(room['start'], f))), None)
+    head += f'처음에 `cat {NOTE} {main}/{rules}` 한 번으로 쪽지와 작업 지침을 같이 읽는다.' if rules else f'먼저 `{NOTE}`를 읽는다.'
+    home = os.path.expanduser('~') + os.sep
+    place = '~/' + room['start'][len(home):] if room['start'].startswith(home) else room['start']
+    tail += f'- 파일은 `{main}/` 폴더에 있고 진짜 자리는 `{place}`이다. 작업 지침에 적힌 주소와 명령은 그 자리에서 쓴다.\n'
+    others = [f'`{n}/`' for n in names if n != main]
+    tail += f"- 곁에 있는 자료: {', '.join(others)}\n" if others else ''
+    tail += f'- `{main}/` 폴더는 바로가기라서 찾을 때 `rg <낱말> {main}/`처럼 끝에 `/`를 붙인다.\n'
+    return head + '\n\n' + tail
+
+
+def build():
+    made = []
+    for room in rooms():
+        folder = room['folder']
+        if not os.path.isdir(folder):
+            os.makedirs(folder)
+            made.append(folder)
+        for name, path in room['links']:
+            target = os.path.join(ROOT, path)
+            if os.path.exists(target):
+                link(os.path.relpath(target, folder), os.path.join(folder, name), made)
+        put(room['note'], f"# {label(room)}\n\n갱신: {stamp()} · {who()}\n한 줄: 새로 만든 방\n" + ''.join(f'\n## {p}\n\n- 없음\n' for p in PARTS), made)
+        put(os.path.join(folder, 'AGENTS.md'), guide(room), made)
+        link('AGENTS.md', os.path.join(folder, 'CLAUDE.md'), made)
+    for name in loose():
+        link(os.path.join('..', '..', name), os.path.join(HQ, MISC, name), made)
+    print(f'새로 만든 것 {len(made)}개')
+    for path in made:
+        print(' ', os.path.relpath(path, HQ))
+
+
+def check():
+    bad = []
+    today = datetime.datetime.now()
+    for room in rooms():
+        name = label(room)
+        if not os.path.isdir(room['start']):
+            bad.append(f'{name}: 시작 폴더가 없다 {room["start"]}')
+        text = read(room['note'])
+        if not text:
+            bad.append(f'{name}: 쪽지가 없다')
+            continue
+        lines, size = text.count('\n'), len(text.encode())
+        if lines > MAX_LINES or size > MAX_BYTES:
+            bad.append(f'{name}: 쪽지가 길다 {lines}줄 {size}바이트')
+        when = re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d', field(text, '갱신'))
+        if not when:
+            bad.append(f'{name}: 갱신 시각이 없다')
+        elif (today - datetime.datetime.strptime(when[0], '%Y-%m-%d %H:%M')).days >= OLD_DAYS:
+            bad.append(f'{name}: {when[0]} 뒤로 안 고쳤다')
+        bad += [f"{name}: '{p}' 칸이 없다" for p in PARTS if f'## {p}' not in text]
+    for folder, names, files in os.walk(HQ):
+        for name in names + files:
+            path = os.path.join(folder, name)
+            if os.path.islink(path) and not os.path.exists(path):
+                bad.append(f'끊긴 바로가기 {os.path.relpath(path, HQ)}')
+            if not name.startswith('.') and not NAME.match(nfc(name)):
+                bad.append(f'이름 규칙과 다르다 00-hq/{nfc(os.path.relpath(path, HQ))}')
+    for name in os.listdir(ROOT):
+        if not name.startswith('.') and not os.path.islink(os.path.join(ROOT, name)) and not NAME.match(nfc(name)):
+            bad.append(f'이름 규칙과 다르다 {nfc(name)}')
+    print('\n'.join(bad) if bad else '모두 괜찮다')
+    return 1 if bad else 0
+
+
+def main(args):
+    if not args:
+        text = make_map()
+        write(MAP, text)
+        print(text, end='')
+        return 0
+    if args[0] in ('-h', '--help', '도움말'):
+        print(__doc__)
+        return 0
+    if args[0] == '확인':
+        return check()
+    if args[0] == '만들기':
+        build()
+        return 0
+    room = here() if args[0] == '여기' else find(args[0])
+    if room is None:
+        sys.exit('이 폴더는 방 목록에 없다. `hq`로 목록을 본다')
+    if len(args) == 1:
+        print(f"[쪽지 {room['note']}]\n[시작 폴더 {room['start']}]\n")
+        print(read(room['note']) or '쪽지가 아직 없다')
+        return 0
+    if args[1] == '폴더':
+        print(os.path.realpath(room['start']))
+        return 0
+    words = ' '.join(' '.join(args[2:]).split())
+    if args[1] in ('한줄', '부탁') and words:
+        (one_line if args[1] == '한줄' else request)(room, words)
+        return 0
+    sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

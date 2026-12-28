@@ -8,7 +8,7 @@
 - 쿠폰을 두 번 누르면 할인이 두 번 들어감
 
 ## 다음 할 일
-1. 쿠폰 두 번 눌림 막기: `code/src/cart/coupon.ts`
+1. 쿠폰 두 번 눌림 막기: `shop-app/src/cart/coupon.ts`
 2. 작은 화면(320px)에서 결제 단추 자리 확인
 
 ## 기다리는 것
@@ -16,7 +16,7 @@
 
 ## 어디에 있나
 - 개발 서버 `yarn dev`(5173), 시험 `yarn test cart`
-- 화면 시안 `code/docs/cart.md`
+- 화면 시안 `shop-app/docs/cart.md`
 
 ## 다른 방에서 온 부탁
 - 12-28 14:10 · 11 문서사이트: 환불 안내 주소가 바뀌었다. 새 주소는 `/help/refund`

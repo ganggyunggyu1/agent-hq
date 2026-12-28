@@ -1,4 +1,4 @@
-WRITE: ~/projects/shop-app/src/cart, ~/projects/00-hq/50-products/51-shop-app/STATUS.md
+WRITE: ~/projects/50-products/51-shop-app/shop-app/src/cart, ~/projects/50-products/51-shop-app/STATUS.md
 DONE: 쿠폰을 빠르게 두 번 눌러도 할인이 한 번만 들어가고, 그 상황을 만든 시험이 통과한다
 SERVICE: codex
 MODEL: gpt-6.3-astra

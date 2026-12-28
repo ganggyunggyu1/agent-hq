@@ -1,4 +1,4 @@
 #번호	영역	폴더	방	시작폴더	별명	담당	링크
 01		.	총괄	00-hq	hq	클로드·코덱스	
-11	10-writing 글	docs-site	문서사이트	docs-site	문서,가이드	클로드	code=docs-site
-51	50-products 서비스	shop-app	쇼핑앱	shop-app	앱,장바구니	코덱스	code=shop-app
+11	10-writing 글	docs-site	문서사이트	10-writing/11-docs-site/docs-site	문서,가이드	클로드	
+51	50-products 서비스	shop-app	쇼핑앱	50-products/51-shop-app/shop-app	앱,장바구니	코덱스	

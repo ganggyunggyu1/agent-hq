@@ -26,22 +26,27 @@ Claude Code와 Codex에게 일을 나눠 맡길 때 쓰는 폴더 구조와 명�
 
 ```
 ~/projects/
-├── 00-hq/                       총괄실
-│   ├── MAP.md                   방 목록 한 장. hq가 만든다
-│   ├── rooms.tsv                방 번호, 이름, 시작 폴더, 담당
-│   ├── AGENTS.md                총괄이 일하는 순서
-│   ├── roles.md                 총괄 둘이 나눈 일
-│   ├── questions.md             사람이 정할 것
-│   ├── improve-log.md           나온 문제와 고친 방법
-│   └── 50-products/
-│       └── 51-shop-app/
-│           ├── STATUS.md        현황 쪽지. 45줄, 3,000바이트 안
-│           ├── AGENTS.md        이 방에서 일을 시작하는 법
-│           ├── CLAUDE.md  →     AGENTS.md
-│           └── code/      →     ~/projects/shop-app
-├── shop-app/                    진짜 프로젝트는 제자리에 둔다
-└── archive/                     쉬는 프로젝트
+├── 00-hq/                    총괄실
+│   ├── MAP.md                방 목록 한 장. hq가 만든다
+│   ├── rooms.tsv             방 번호, 이름, 시작 폴더, 담당
+│   ├── AGENTS.md             총괄이 일하는 순서
+│   ├── roles.md              총괄 둘이 나눈 일
+│   ├── questions.md          사람이 정할 것
+│   └── improve-log.md        나온 문제와 고친 방법
+├── 10-writing/
+├── 50-products/
+│   ├── AGENTS.md             묶음에서 연 대화가 읽는 안내
+│   └── 51-shop-app/
+│       ├── shop-app/         진짜 저장소
+│       ├── outputs/          이 방에서 만든 것
+│       ├── STATUS.md         현황 쪽지. 45줄, 3,000바이트 안
+│       ├── AGENTS.md         이 방에서 일을 시작하는 법
+│       └── CLAUDE.md  →      AGENTS.md
+├── 80-misc/                  방 없이 쓰는 것
+└── 90-archive/               쉬는 프로젝트
 ```
+
+처음에는 방에 바로가기만 두고 진짜 프로젝트는 맨 위에 남겼다. 토큰은 줄었지만 파인더로 보면 여전히 어질러져 있어서, 이튿날 폴더 179개를 방 안으로 옮겼다. 서버와 예약 작업을 끄지 않고 옮긴 방법은 [docs/migration.md](docs/migration.md)에 있다.
 
 ## 써 보기
 
@@ -72,7 +77,7 @@ hq
 | [docs/report.md](docs/report.md) | 시험 일곱 가지의 방법, 표, 한계 |
 | [docs/agents.md](docs/agents.md) | 총괄과 작업자, 모델과 강도, 지시서, 개선 반복 |
 | [docs/structure.md](docs/structure.md) | 방 번호, 파일, 이름 규칙, 두 도구가 지침을 읽는 규칙 |
-| [docs/migration.md](docs/migration.md) | 이미 쓰던 폴더 100개를 옮긴 순서와 되돌리는 법 |
+| [docs/migration.md](docs/migration.md) | 이미 쓰던 폴더를 끊김 없이 옮긴 순서와 되돌리는 법 |
 | [tools/](tools) | `hq`, Codex 앱의 프로젝트와 대화를 맞추는 도구, 되돌리기 도구 |
 | [templates/](templates) | 방 목록, 방 안내문, 현황 쪽지, 지시서, 총괄 안내문 |
 | [experiments/](experiments) | 시험 숫자 원본과 다시 재는 도구 |

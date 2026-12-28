@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""이름 앞에 방 번호가 붙은 옛 Codex 대화가 그 방 폴더를 보게 한다.
+"""이름 앞에 방 번호가 붙은 Codex 대화가 그 묶음 폴더(10-writing, 50-products …)를 보게 한다.
 
   codex_cwd.py                      무엇을 바꿀지 보여 준다
   codex_cwd.py --run                바꾸고, 바꾸기 전 폴더를 codex-cwd-<시각>.tsv에 남긴다
+  codex_cwd.py --rooms --run        묶음 대신 방 폴더를 보게 한다
   codex_cwd.py --undo 기록.tsv      기록을 거꾸로 따라가 되돌린다
   codex_cwd.py --check              없는 폴더를 보는 대화를 찾는다
 
@@ -18,7 +19,7 @@ import time
 import tomllib
 
 from cx import CX
-from rooms import rooms
+from rooms import groups, rooms
 
 
 def scheduled():
@@ -51,6 +52,7 @@ def move(client, thread, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--run', action='store_true')
+    parser.add_argument('--rooms', action='store_true')
     parser.add_argument('--undo')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
@@ -71,7 +73,8 @@ def main():
                 error = move(client, thread, before)
                 print('못 되돌림' if error else '되돌림', name, error or '')
     else:
-        homes = {r['number']: os.path.realpath(r['folder']) for r in rooms()}
+        tops = {g['number'][0]: g['folder'] for g in groups()}
+        homes = {r['number']: os.path.realpath(r['folder'] if args.rooms else tops.get(r['number'][0], r['folder'])) for r in rooms()}
         skip, jobs, held = scheduled() | opened(), [], 0
         for thread in client.pages('thread/list', {'limit': 100, 'sortKey': 'recency_at'}):
             number = re.match(r'(\d\d) ', thread.get('name') or '')

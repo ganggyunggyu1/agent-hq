@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""방마다 Codex 앱의 프로젝트와 첫 대화를 맞춘다.
+"""방마다 Codex 앱에 첫 대화를 연다. 대화는 묶음 프로젝트(10 글, 50 서비스 …)에 들어간다.
 
   codex_rooms.py              무엇을 만들지 보여 준다
   codex_rooms.py --run        없는 것만 만든다
   codex_rooms.py --run 42 51  그 방만
 
-폰의 Codex 앱은 대화가 보는 폴더 이름으로 목록을 묶는다. 대화가 하나도 없는 방은 폰에 나오지 않아서
-방마다 새 대화를 하나 열고 현황 쪽지를 짧게 옮겨 적게 한다. 대화는 뒤 번호부터 열어 최근 순 목록이 번호순이 되게 한다.
+폰의 Codex 앱은 대화가 보는 폴더 이름으로 목록을 묶고, 방은 대화 이름 앞의 번호로 안다. 번호가 붙은 대화가 하나도 없는
+방마다 새 대화를 열고 현황 쪽지를 짧게 옮겨 적게 한다. 대화는 뒤 번호부터 열어 최근 순 목록이 번호순이 되게 한다.
 """
 import argparse
 import os
+import re
 import time
 import uuid
 
 from cx import CX
-from rooms import rooms
+from rooms import groups, rooms
 
-FIRST = '''이 대화는 {number} {name} 방의 새 대화입니다. 이 폴더의 STATUS.md를 읽고 폰에서 한눈에 볼 수 있게 아래만 적어 주세요. 이번에는 읽기만 하면 됩니다.
+FIRST = '''이 대화는 {number} {name} 방의 새 대화입니다. `hq {number}`로 현황 쪽지를 읽고 폰에서 한눈에 볼 수 있게 아래만 적어 주세요. 이번에는 읽기만 하면 됩니다.
 **지금** 두 줄 안쪽
 **다음 할 일** 세 개 안쪽
 **여쭐 것** 사용자가 정할 것이 있을 때만 한두 줄
@@ -36,27 +37,29 @@ def main():
     for project in client.pages('project/list', {'limit': 100}):
         for root in project.get('roots', []):
             projects[os.path.realpath(root['path'])] = project['id']
-    lived = {os.path.realpath(t['cwd']) for t in client.pages('thread/list', {'limit': 100, 'sortKey': 'recency_at'}) if t.get('cwd')}
-    wanted = [r for r in rooms() if not args.numbers or r['number'] in args.numbers]
-    no_project = [r for r in wanted if os.path.realpath(r['folder']) not in projects]
-    no_chat = [r for r in wanted if os.path.realpath(r['folder']) not in lived]
-    print(f"방 {len(wanted)}개, 만들 프로젝트 {[r['number'] for r in no_project]}, 열 대화 {[r['number'] for r in no_chat]}")
+    lived = {found[1] for t in client.pages('thread/list', {'limit': 100, 'sortKey': 'recency_at'}) if (found := re.match(r'(\d\d) ', t.get('name') or ''))}
+    tops = {g['number'][0]: g for g in groups()}
+    wanted = [r for r in rooms() if r['number'][0] in tops and (not args.numbers or r['number'] in args.numbers)]
+    no_project = [g for n, g in tops.items() if os.path.realpath(g['folder']) not in projects and any(r['number'][0] == n for r in wanted)]
+    no_chat = [r for r in wanted if r['number'] not in lived]
+    print(f"방 {len(wanted)}개, 만들 프로젝트 {[g['name'] for g in no_project]}, 열 대화 {[r['number'] for r in no_chat]}")
     if not args.run:
         client.close()
         return
-    for room in no_project:
+    for group in no_project:
         reply = client.ask('project/create', {
-            'idempotencyKey': str(uuid.uuid4()), 'name': f"{room['number']} {room['name']}", 'roots': [{'path': room['folder']}]})
+            'idempotencyKey': str(uuid.uuid4()), 'name': group['name'], 'roots': [{'path': group['folder']}]})
         if 'ERROR' in reply:
-            raise SystemExit(f"{room['number']} 프로젝트를 못 만들었다: {reply['ERROR']}")
-        projects[os.path.realpath(room['folder'])] = (reply.get('project') or reply)['id']
-        print('프로젝트', room['number'], room['name'])
+            raise SystemExit(f"{group['name']} 프로젝트를 못 만들었다: {reply['ERROR']}")
+        projects[os.path.realpath(group['folder'])] = (reply.get('project') or reply)['id']
+        print('프로젝트', group['name'])
     left, live, said = sorted(no_chat, key=lambda r: r['number'], reverse=True), {}, {}
     while left or live:
         while left and len(live) < args.together:
             room = left.pop(0)
+            top = tops[room['number'][0]]['folder']
             reply = client.ask('thread/start', {
-                'cwd': room['folder'], 'projectId': projects[os.path.realpath(room['folder'])], 'model': args.model,
+                'cwd': top, 'projectId': projects[os.path.realpath(top)], 'model': args.model,
                 'config': {'model_reasoning_effort': args.effort}, 'threadSource': 'user'}, 60)
             if 'ERROR' in reply:
                 print('못 열었다', room['number'], reply['ERROR'])

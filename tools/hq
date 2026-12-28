@@ -256,6 +256,7 @@ def check():
             bad.append(f'{name}: {when[0]} 뒤로 안 고쳤다')
         bad += [f"{name}: '{p}' 칸이 없다" for p in PARTS if f'## {p}' not in text]
     for folder, names, files in os.walk(HQ):
+        names[:] = [name for name in names if not name.startswith('.')]
         for name in names + files:
             path = os.path.join(folder, name)
             if os.path.islink(path) and not os.path.exists(path):

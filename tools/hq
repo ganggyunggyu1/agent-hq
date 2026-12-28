@@ -4,7 +4,8 @@
   hq                 방 목록 한 장(MAP.md)을 새로 만들어 보여 준다
   hq 51 | hq 쇼핑앱  그 방의 현황 쪽지. 번호, 이름, 폴더 이름, 별명으로 찾는다
   hq 여기            지금 폴더가 어느 방인지와 그 방의 쪽지
-  hq 51 폴더         일을 시작할 폴더
+  hq 51 폴더         일을 시작할 진짜 폴더
+  hq 51 방           번호 붙은 방 폴더
   hq 51 한줄 "말"    쪽지의 '한 줄'과 갱신 시각을 고친다
   hq 51 부탁 "말"    그 방 쪽지에 부탁 한 줄을 남긴다
   hq 확인            끊긴 바로가기, 긴 쪽지, 오래된 쪽지, 규칙과 다른 이름을 찾는다
@@ -293,6 +294,9 @@ def main(args):
         return 0
     if args[1] == '폴더':
         print(os.path.realpath(room['start']))
+        return 0
+    if args[1] == '방':
+        print(os.path.dirname(room['note']))
         return 0
     words = ' '.join(' '.join(args[2:]).split())
     if args[1] in ('한줄', '부탁') and words:

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 466" width="760" height="466" role="img"><title>소넷 5.6 medium 옛 대화 그대로 493K, 옛 대화를 방 폴더로 606K, 줄여서 방에서 잇기 241K, 맨 위 폴더에서 새 대화 205K, 방에서 새 대화 211K; Codex gpt-6.3-astra medium 옛 대화 그대로 614K, 옛 대화를 방 폴더로 480K, 줄여서 방에서 잇기 100K, 맨 위 폴더에서 새 대화 144K, 방에서 새 대화 93K</title><style>text{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;fill:#191919}
+.title{font-size:17px;font-weight:600}.name{font-size:13px;font-weight:600}.label{font-size:13px;fill:#666}.value{font-size:13px;font-variant-numeric:tabular-nums}
+.bar{fill:#c9c9c9}.pick{fill:#257de0}.axis{stroke:#d9d9d9;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.label{fill:#9c9c9c}.bar{fill:#4a4a4a}.pick{fill:#338ced}.axis{stroke:#3a3a3a}}</style>
+<text class="title" x="0" y="34">물음 하나에 읽은 토큰, 평균</text>
+<text class="name" x="0" y="74">소넷 5.6 medium</text>
+<text class="label" x="178" y="101.5" text-anchor="end">옛 대화 그대로</text>
+<path class="bar" d="M190 88h397.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-397.2z"/>
+<text class="value" x="599.2" y="101.5">493K</text>
+<text class="label" x="178" y="133.5" text-anchor="end">옛 대화를 방 폴더로</text>
+<path class="bar" d="M190 120h488.9a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-488.9z"/>
+<text class="value" x="690.9" y="133.5">606K</text>
+<text class="label" x="178" y="165.5" text-anchor="end">줄여서 방에서 잇기</text>
+<path class="bar" d="M190 152h191.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-191.8z"/>
+<text class="value" x="393.8" y="165.5">241K</text>
+<text class="label" x="178" y="197.5" text-anchor="end">맨 위 폴더에서 새 대화</text>
+<path class="bar" d="M190 184h162.7a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-162.7z"/>
+<text class="value" x="364.7" y="197.5">205K</text>
+<text class="label" x="178" y="229.5" text-anchor="end">방에서 새 대화</text>
+<path class="bar pick" d="M190 216h168.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-168.0z"/>
+<text class="value" x="370.0" y="229.5">211K</text>
+<line class="axis" x1="190" x2="190" y1="82" y2="240"/>
+<text class="name" x="0" y="288">Codex gpt-6.3-astra medium</text>
+<text class="label" x="178" y="315.5" text-anchor="end">옛 대화 그대로</text>
+<path class="bar" d="M190 302h496.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-496.0z"/>
+<text class="value" x="698.0" y="315.5">614K</text>
+<text class="label" x="178" y="347.5" text-anchor="end">옛 대화를 방 폴더로</text>
+<path class="bar" d="M190 334h386.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-386.8z"/>
+<text class="value" x="588.8" y="347.5">480K</text>
+<text class="label" x="178" y="379.5" text-anchor="end">줄여서 방에서 잇기</text>
+<path class="bar" d="M190 366h77.4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-77.4z"/>
+<text class="value" x="279.4" y="379.5">100K</text>
+<text class="label" x="178" y="411.5" text-anchor="end">맨 위 폴더에서 새 대화</text>
+<path class="bar" d="M190 398h113.4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-113.4z"/>
+<text class="value" x="315.4" y="411.5">144K</text>
+<text class="label" x="178" y="443.5" text-anchor="end">방에서 새 대화</text>
+<path class="bar pick" d="M190 430h71.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-71.8z"/>
+<text class="value" x="273.8" y="443.5">93K</text>
+<line class="axis" x1="190" x2="190" y1="296" y2="454"/>
+</svg>

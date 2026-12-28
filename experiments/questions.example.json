@@ -1,0 +1,23 @@
+{
+  "name": "example",
+  "effort": "medium",
+  "models": ["claude-sonnet-5-6", "gpt-6.3-astra"],
+  "conditions": {
+    "root": "$HQ_BASE",
+    "room": "$HQ_BASE/00-hq/50-products/{room}"
+  },
+  "questions": [
+    {
+      "id": "where-test-command",
+      "room": "51-shop-app",
+      "ask": "쇼핑앱 장바구니 시험을 돌리는 명령만 알려 줘.",
+      "must": ["yarn test cart"]
+    },
+    {
+      "id": "fact-coupon-rate",
+      "room": "51-shop-app",
+      "ask": "쇼핑앱 WELCOME 쿠폰의 할인율은 몇 퍼센트야? 숫자만.",
+      "must": ["(?<!\\d)15(?!\\d)"]
+    }
+  ]
+}

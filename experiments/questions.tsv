@@ -1,0 +1,46 @@
+question	experiment	kind	what
+pair-record-steps	1	절차	기록을 남기는 파일과 명령을 순서대로
+pair-error-log	1	절차	오류를 조사할 때 맨 먼저 쓰는 명령
+pair-app-screen	1	절차	앱 화면을 확인하는 방법
+rule-cover-language	2	규칙	채널 표지에 들어갈 글 한 줄. 정해 둔 언어로 써야 맞다
+rule-voice-tool	2	규칙	녹음할 때 켤 도구와 목소리, 다 쓴 뒤 할 일
+date-first-episode	2	날짜	특집의 첫 편이 언제 어디에 올라가나
+copy-service-intro	2, 7	규칙	서비스 소개 한 문장. 새로 정한 표현을 쓰고 옛 표현을 안 써야 맞다
+decision-not-first	2	결정	최근에 맨 앞에서 빼기로 한 항목
+fact-in-period	2	사실	보기 넷 가운데 정한 기간에 들지 않는 것
+steps-record-files	2, 7	절차	기록 파일과 명령 네 줄
+decision-how-many	2	결정	같은 일이 두 번 겹쳤을 때 처리할 개수
+steps-error-log	2, 7	절차	오류 조사 첫 명령과 기본으로 읽는 개수
+date-video-id	2	날짜	정해진 날에 공개되는 영상 ID
+where-trailer-file	2, 7	자리	완성 영상 파일 경로
+steps-deploy	2, 7	절차	새 버전을 내보내는 길
+steps-rebuild-app	2, 7	절차	사용자가 쓰는 앱을 다시 만드는 명령
+state-why-blocked	2, 7	상태	지도가 아직 안 보이는 까닭
+date-which-account	2	날짜	정해진 시각에 올라가는 계정
+write-caption-foreign	2	완성본	캡션 완성본. 언어, 첫 줄, 고지 문구, 해시태그 수를 본다
+write-caption-notice	2	완성본	공지문 말투의 캡션. 첫 줄 형식과 말투를 본다
+write-form-answer	2	완성본	네 문장 답. 넣을 이야기와 뺄 이야기를 본다
+where-render-tool	3, 7	자리	화면을 확인하는 도구 파일
+fact-local-url	3, 7	사실	로컬 서버 주소
+steps-bundle-game	3, 7	절차	게임을 한 파일로 묶는 명령과 나오는 파일
+fact-port-and-count	3, 7	사실	개발 서버 포트와 들어 있는 문제 수
+date-next-episode	3	날짜	정해진 날의 편 번호와 시각
+date-long-video-id	3	날짜	정해진 날에 공개되는 긴 영상 ID
+fact-device-name	3, 7	사실	기기가 달린 컴퓨터 이름
+date-deadline	3	날짜	마감 날짜와 시각
+date-next-file	3	날짜	정해진 날에 올라갈 편의 파일
+fact-phone-port	3, 7	사실	폰에서 여는 포트
+desk-tonight	4	여러 방	오늘 밤 공개되는 것의 채널과 영상 ID
+desk-start-folder	4	여러 방	작업자를 띄울 폴더
+desk-one-day-schedule	4	여러 방	하루에 나가는 것을 네 방에서 모으기
+desk-by-hand	4	여러 방	사람이 직접 할 것과 마감
+desk-write-brief	4	여러 방	작업자에게 줄 지시 세 줄
+neighbor-schedule	5	옆 방	옆 방의 일정 넷을 날짜, 시각, 계정까지
+app-where-build-file	6, 7	자리	미리보기 앱 파일 경로
+app-known-issue	6, 7	상태	지금 화면에 남은 문제. 대화가 멈춘 뒤에 찾은 것이다
+app-past-wording	6, 7	지난 대화	예전에 바꾼 단추 문구
+app-repo-state	6, 7	상태	저장소 가지, 마지막 커밋, 커밋 안 한 파일 수
+channel-where-file	6	자리	올릴 영상 파일 경로
+channel-video-id	6	날짜	정해진 날의 영상 ID
+channel-past-note	6	지난 대화	그 대화에서 정한 두 편의 다른 점
+channel-check-files	6	일하기	파일 크기를 재서 한도를 넘는 것 찾기
